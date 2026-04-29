@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Las Habitaciones de la Mente</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #07080a;
+    --deep: #0d1017;
+    --navy: #0f1624;
+    --violet: #1a1030;
+    --purple-soft: #4a2d6b;
+    --blue-deep: #1a2a4a;
+    --gold: #c9a84c;
+    --gold-dim: #8a6e32;
+    --white-dim: #c4c8d4;
+    --white-soft: #e8eaf0;
+    --fear: #1a0a0a;
+    --fear-accent: #8b1a1a;
+    --guilt: #0f1a0f;
+    --guilt-accent: #2d5a2d;
+    --sadness: #0a0f1a;
+    --sadness-accent: #2a4a7a;
+    --hope: #1a150a;
+    --hope-accent: #7a6020;
+    --calm: #0a1a1a;
+    --calm-accent: #2a6a6a;
+    --strength: #150a1a;
+    --strength-accent: #6a2a8a;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--black);
+    color: var(--white-soft);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow: hidden;
+  }
+
+  /* PARTICLE CANVAS */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCREEN SYSTEM */
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+    z-index: 10;
+    padding: 2rem;
+  }
+  .screen.active {
+    opacity: 1; pointer-events: all;
+  }
+
+  /* ── TITLE SCREEN ── */
+  #screen-title {
+    background: radial-gradient(ellipse at 50% 60%, #1a1030 0%, #07080a 70%);
+  }
+  .title-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.55rem, 1.5vw, 0.75rem);
+    letter-spacing: 0.5em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0.7;
+  }
+  .title-main {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--white-soft);
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 0.4em;
+    text-shadow: 0 0 80px rgba(201,168,76,0.3), 0 0 200px rgba(74,45,107,0.5);
+  }
+  .title-subtitle {
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    font-style: italic;
+    color: var(--white-dim);
+    opacity: 0.65;
+    letter-spacing: 0.15em;
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  /* SILHOUETTE */
+  .silhouette-wrap {
+    position: relative;
+    margin-bottom: 3.5rem;
+  }
+  .silhouette {
+    width: clamp(70px, 12vw, 120px);
+    filter: drop-shadow(0 0 30px rgba(201,168,76,0.4)) drop-shadow(0 0 80px rgba(74,45,107,0.6));
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .silhouette-glow {
+    position: absolute;
+    bottom: -20px; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 20px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 5s ease-in-out infinite;
+  }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.7rem, 1.8vw, 0.9rem);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.4);
+    padding: 1rem 3rem;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(201,168,76,0.07);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .btn:hover { color: var(--white-soft); border-color: rgba(201,168,76,0.8); }
+  .btn:hover::before { transform: scaleX(1); }
+
+  /* ── GAME SCREEN ── */
+  #screen-game {
+    justify-content: flex-start;
+    padding: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #screen-game::-webkit-scrollbar { width: 3px; }
+  #screen-game::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+
+  .room-bg {
+    position: fixed; inset: 0;
+    transition: background 1.5s ease, opacity 1s ease;
+    z-index: 0;
+  }
+
+  .game-inner {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.5rem 4rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .room-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .room-icon {
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  .room-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.6rem, 1.5vw, 0.75rem);
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .room-divider {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(201,168,76,0.4), transparent);
+  }
+
+  /* EMOTION METER */
+  .emotion-bar {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    margin-bottom: 3rem;
+  }
+  .emotion-pip {
+    flex: 1; height: 2px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+    transition: background 0.8s ease;
+  }
+  .emotion-pip.visited { background: rgba(201,168,76,0.6); }
+  .emotion-pip.current { background: rgba(201,168,76,1); box-shadow: 0 0 8px rgba(201,168,76,0.8); }
+
+  /* CHARACTER */
+  .char-scene {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .char-figure {
+    font-size: clamp(4rem, 10vw, 7rem);
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.2));
+    animation: breathe 4s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes breathe {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  /* NARRATIVE */
+  .narrative-box {
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+  .narrative-text {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    line-height: 1.9;
+    color: var(--white-dim);
+    text-align: center;
+    font-style: italic;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.9s ease 0.3s, transform 0.9s ease 0.3s;
+    white-space: pre-line;
+  }
+  .narrative-text.visible { opacity: 1; transform: none; }
+
+  /* CHOICES */
+  .choices {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.9s ease 0.8s, transform 0.9s ease 0.8s;
+  }
+  .choices.visible { opacity: 1; transform: none; }
+
+  .choice-btn {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    font-style: italic;
+    color: var(--white-dim);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 1.1rem 1.8rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.4s ease;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+  .choice-btn::after {
+    content: '→';
+    position: absolute;
+    right: 1.5rem; top: 50%;
+    transform: translateY(-50%) translateX(20px);
+    color: var(--gold);
+    opacity: 0;
+    transition: all 0.4s ease;
+    font-style: normal;
+  }
+  .choice-btn:hover {
+    color: var(--white-soft);
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(201,168,76,0.06);
+    padding-right: 3rem;
+  }
+  .choice-btn:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+  /* ── ENDING SCREEN ── */
+  #screen-ending {
+    background: radial-gradient(ellipse at 50% 40%, #120a1a 0%, #07080a 70%);
+    text-align: center;
+  }
+  .ending-symbol {
+    font-size: clamp(3rem, 8vw, 5rem);
+    margin-bottom: 1.5rem;
+    filter: drop-shadow(0 0 30px rgba(201,168,76,0.5));
+    animation: pulse-soft 3s ease-in-out infinite;
+  }
+  @keyframes pulse-soft {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .ending-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.55rem, 1.2vw, 0.7rem);
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 0.8rem;
+  }
+  .ending-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--white-soft);
+    margin-bottom: 2rem;
+    text-shadow: 0 0 40px rgba(201,168,76,0.4);
+  }
+  .ending-text {
+    font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+    line-height: 1.95;
+    color: var(--white-dim);
+    font-style: italic;
+    max-width: 540px;
+    margin: 0 auto 3rem;
+    opacity: 0.85;
+  }
+  .ending-btns {
+    display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
+  }
+
+  /* FADE OVERLAY */
+  #fade-overlay {
+    position: fixed; inset: 0;
+    background: #07080a;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  #fade-overlay.fading { opacity: 1; }
+
+  /* VIGNETTE */
+  .vignette {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* GRAIN */
+  .grain {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 128px 128px;
+  }
+
+  /* ROOM THEMES */
+  .room-fear .room-bg-el  { background: radial-gradient(ellipse at 30% 40%, #2a0808 0%, #07080a 65%); }
+  .room-guilt .room-bg-el { background: radial-gradient(ellipse at 60% 30%, #081a08 0%, #07080a 65%); }
+  .room-sadness .room-bg-el { background: radial-gradient(ellipse at 50% 60%, #080f20 0%, #07080a 65%); }
+  .room-hope .room-bg-el  { background: radial-gradient(ellipse at 50% 30%, #201508 0%, #07080a 65%); }
+  .room-calm .room-bg-el  { background: radial-gradient(ellipse at 40% 50%, #081820 0%, #07080a 65%); }
+  .room-strength .room-bg-el { background: radial-gradient(ellipse at 55% 45%, #180820 0%, #07080a 65%); }
+  .room-ending-accept .room-bg-el { background: radial-gradient(ellipse at 50% 40%, #201a08 0%, #07080a 65%); }
+  .room-ending-flee .room-bg-el { background: radial-gradient(ellipse at 50% 40%, #080820 0%, #07080a 65%); }
+  .room-ending-transform .room-bg-el { background: radial-gradient(ellipse at 50% 40%, #150820 0%, #07080a 65%); }
+
+  /* SOUND TOGGLE */
+  #sound-toggle {
+    position: fixed;
+    top: 1.2rem; right: 1.2rem;
+    z-index: 200;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white-dim);
+    font-size: 1rem;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+  }
+  #sound-toggle:hover { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.4); }
+
+  /* PROGRESS */
+  #progress-indicator {
+    position: fixed;
+    top: 1.2rem; left: 1.2rem;
+    z-index: 200;
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(201,168,76,0.5);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 480px) {
+    .btn { padding: 0.9rem 2rem; }
+    .choice-btn { padding: 1rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div id="fade-overlay"></div>
+
+<button id="sound-toggle" title="Sonido">♪</button>
+<div id="progress-indicator"></div>
+
+<!-- ROOM BACKGROUND -->
+<div class="room-bg room-bg-el" id="room-bg" style="background:radial-gradient(ellipse at 50% 60%, #1a1030 0%, #07080a 70%);"></div>
+
+<!-- ══════════════ TITLE SCREEN ══════════════ -->
+<div class="screen active" id="screen-title">
+  <p class="title-eyebrow">Una experiencia narrativa psicológica</p>
+  <h1 class="title-main">Las Habitaciones<br>de la Mente</h1>
+  <p class="title-subtitle">Un viaje hacia el interior de ti misma</p>
+  <div class="silhouette-wrap">
+    <svg class="silhouette" viewBox="0 0 80 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="22" rx="14" ry="14" fill="rgba(201,168,76,0.15)" stroke="rgba(201,168,76,0.6)" stroke-width="0.8"/>
+      <path d="M26 50 Q22 80 20 110 Q19 125 24 130" stroke="rgba(201,168,76,0.5)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M54 50 Q58 80 60 110 Q61 125 56 130" stroke="rgba(201,168,76,0.5)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M26 50 Q40 58 54 50 Q48 80 40 85 Q32 80 26 50Z" fill="rgba(201,168,76,0.12)" stroke="rgba(201,168,76,0.55)" stroke-width="0.8"/>
+      <path d="M32 85 Q36 130 38 155" stroke="rgba(201,168,76,0.5)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M48 85 Q44 130 42 155" stroke="rgba(201,168,76,0.5)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M15 60 Q5 55 8 75 Q12 85 20 80" stroke="rgba(201,168,76,0.45)" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M65 60 Q75 55 72 75 Q68 85 60 80" stroke="rgba(201,168,76,0.45)" stroke-width="1" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="silhouette-glow"></div>
+  </div>
+  <button class="btn" onclick="startGame()">Comenzar el viaje</button>
+  <p style="margin-top:2rem;font-size:0.75rem;color:rgba(255,255,255,0.2);letter-spacing:0.15em;font-style:italic;">Usa auriculares para una experiencia más profunda</p>
+</div>
+
+<!-- ══════════════ GAME SCREEN ══════════════ -->
+<div class="screen" id="screen-game">
+  <div class="game-inner">
+    <div class="room-header">
+      <span class="room-icon" id="room-icon">◈</span>
+      <span class="room-name" id="room-name">La Travesía</span>
+      <div class="room-divider"></div>
+    </div>
+
+    <div class="emotion-bar" id="emotion-bar">
+      <div class="emotion-pip" id="pip-0"></div>
+      <div class="emotion-pip" id="pip-1"></div>
+      <div class="emotion-pip" id="pip-2"></div>
+      <div class="emotion-pip" id="pip-3"></div>
+      <div class="emotion-pip" id="pip-4"></div>
+      <div class="emotion-pip" id="pip-5"></div>
+    </div>
+
+    <div class="char-scene">
+      <div class="char-figure" id="char-figure">🕯️</div>
+    </div>
+
+    <div class="narrative-box">
+      <p class="narrative-text" id="narrative-text"></p>
+    </div>
+
+    <div class="choices" id="choices-box"></div>
+  </div>
+</div>
+
+<!-- ══════════════ ENDING SCREEN ══════════════ -->
+<div class="screen" id="screen-ending">
+  <div class="ending-symbol" id="ending-symbol">✦</div>
+  <p class="ending-label" id="ending-label">Final</p>
+  <h2 class="ending-title" id="ending-title">La Aceptación</h2>
+  <p class="ending-text" id="ending-text"></p>
+  <div class="ending-btns">
+    <button class="btn" onclick="restartGame()">Volver a comenzar</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  AUDIO ENGINE (Web Audio API)
+// ══════════════════════════════════════
+let audioCtx = null;
+let soundEnabled = true;
+let ambientNode = null;
+let ambientGain = null;
+
+function initAudio() {
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    startAmbient();
+  } catch(e) {}
+}
+
+function startAmbient() {
+  if (!audioCtx || !soundEnabled) return;
+  if (ambientNode) { try { ambientNode.stop(); } catch(e) {} }
+
+  ambientGain = audioCtx.createGain();
+  ambientGain.gain.setValueAtTime(0, audioCtx.currentTime);
+  ambientGain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 3);
+  ambientGain.connect(audioCtx.destination);
+
+  // Layered drone
+  [55, 110, 165, 220].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.value = freq + Math.random() * 2;
+    g.gain.value = i === 0 ? 0.6 : 0.15 - i * 0.03;
+    osc.connect(g);
+    g.connect(ambientGain);
+    osc.start();
+  });
+
+  // Soft tremolo
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  lfo.frequency.value = 0.07;
+  lfoGain.gain.value = 0.02;
+  lfo.connect(lfoGain);
+  lfoGain.connect(ambientGain.gain);
+  lfo.start();
+
+  ambientNode = { stop: () => ambientGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1) };
+}
+
+function playChime() {
+  if (!audioCtx || !soundEnabled) return;
+  const freq = [261.6, 329.6, 392, 523.3][Math.floor(Math.random()*4)];
+  const osc = audioCtx.createOscillator();
+  const env = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  env.gain.setValueAtTime(0, audioCtx.currentTime);
+  env.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.05);
+  env.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.5);
+  osc.connect(env);
+  env.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 2.6);
+}
+
+function playWhoosh() {
+  if (!audioCtx || !soundEnabled) return;
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 1.5, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filt = audioCtx.createBiquadFilter();
+  filt.type = 'bandpass';
+  filt.frequency.value = 300;
+  filt.Q.value = 0.5;
+  const env = audioCtx.createGain();
+  env.gain.setValueAtTime(0, audioCtx.currentTime);
+  env.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 0.3);
+  env.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+  src.connect(filt);
+  filt.connect(env);
+  env.connect(audioCtx.destination);
+  src.start();
+}
+
+document.getElementById('sound-toggle').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-toggle').textContent = soundEnabled ? '♪' : '♩';
+  if (soundEnabled && audioCtx) startAmbient();
+  else if (ambientGain) ambientGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+});
+
+// ══════════════════════════════════════
+//  PARTICLE ENGINE
+// ══════════════════════════════════════
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function createParticle() {
+  return {
+    x: Math.random() * canvas.width,
+    y: canvas.height + 10,
+    size: Math.random() * 1.5 + 0.3,
+    speedY: -(Math.random() * 0.4 + 0.1),
+    speedX: (Math.random() - 0.5) * 0.2,
+    life: 1,
+    decay: Math.random() * 0.002 + 0.001,
+    hue: Math.random() > 0.7 ? `rgba(201,168,76,` : `rgba(180,180,220,`
+  };
+}
+
+for (let i = 0; i < 60; i++) {
+  const p = createParticle();
+  p.y = Math.random() * canvas.height;
+  p.life = Math.random();
+  particles.push(p);
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (Math.random() < 0.3) particles.push(createParticle());
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.speedX;
+    p.y += p.speedY;
+    p.life -= p.decay;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.hue + p.life.toFixed(2) + ')';
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ══════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════
+let state = {
+  currentRoom: 0,
+  path: [],           // choices: 'a', 'b', 'c'
+  visitedRooms: new Set()
+};
+
+const ROOMS = {
+  // ── INTRO ──
+  intro: {
+    name: 'El Umbral',
+    icon: '◈',
+    char: '🕯️',
+    bg: 'radial-gradient(ellipse at 50% 60%, #1a1030 0%, #07080a 70%)',
+    text: `Despiertas en un lugar que no reconoces del todo.\n\nEs una casa. O al menos lo parece.\nLas paredes respiran con una quietud extraña.\nAntes de ti hay un pasillo con varias puertas.\n\nAlgo en tu pecho late diferente hoy.\nComo si hubiera llegado el momento de mirar lo que siempre evitaste.`,
+    choices: [
+      { text: '"Estoy lista. Abro la primera puerta."', next: 'fear', tag: 'a' },
+      { text: '"Necesito un momento. Me siento en el suelo."', next: 'intro2', tag: 'b' }
+    ]
+  },
+  intro2: {
+    name: 'El Umbral',
+    icon: '◈',
+    char: '🕯️',
+    bg: 'radial-gradient(ellipse at 50% 60%, #1a1030 0%, #07080a 70%)',
+    text: `Te sientas en el suelo frío.\nLas grietas del piso forman un mapa que no entiendes todavía.\n\nPero hay algo en ese momento de quietud que ya es un comienzo.\nNo todas las puertas se abren corriendo.\n\nCuando estás lista, te pones de pie.`,
+    choices: [
+      { text: 'Levantarse y avanzar.', next: 'fear', tag: 'a' }
+    ]
+  },
+
+  // ── HABITACIÓN 1: MIEDO ──
+  fear: {
+    name: 'Habitación del Miedo',
+    icon: '◉',
+    char: '🫀',
+    bg: 'radial-gradient(ellipse at 30% 40%, #2a0808 0%, #070608 70%)',
+    roomIndex: 0,
+    text: `La habitación huele a tierra húmeda y metal frío.\n\nEn el centro, un espejo oscurecido.\nTu reflejo tarda un segundo en seguirte.\nComo si él también tuviera miedo de ti.\n\nEscuchas un sonido detrás de la puerta al fondo.\nNo sabes si es un animal, el viento, o algo tuyo\nque regresó antes de que lo llamaras.`,
+    choices: [
+      { text: '"Abro la puerta aunque todo en mí grita que no."', next: 'fear_b', tag: 'a' },
+      { text: '"Me acerco al espejo y lo miro de frente."', next: 'fear_c', tag: 'b' },
+      { text: '"Me quedo quieta. Respiro. El miedo puede quedarse."', next: 'fear_d', tag: 'c' }
+    ]
+  },
+  fear_b: {
+    name: 'Habitación del Miedo',
+    icon: '◉',
+    char: '🚪',
+    bg: 'radial-gradient(ellipse at 30% 40%, #2a0808 0%, #070608 70%)',
+    roomIndex: 0,
+    text: `Al otro lado de la puerta no hay nada.\nSolo oscuridad y el eco de tu propia respiración.\n\nPero algo cambia dentro de ti.\nHaberla abierto fue suficiente.\nEl miedo no desapareció, pero ya no manda igual.\n\nSigues adelante.`,
+    choices: [
+      { text: 'Avanzar a la siguiente habitación.', next: 'guilt', tag: 'a', path_tag: 'valiente' }
+    ]
+  },
+  fear_c: {
+    name: 'Habitación del Miedo',
+    icon: '◉',
+    char: '🪞',
+    bg: 'radial-gradient(ellipse at 30% 40%, #2a0808 0%, #070608 70%)',
+    roomIndex: 0,
+    text: `Te miras.\nY por primera vez no apartas los ojos.\n\nEn tu reflejo ves cosas que reconoces:\nla mandíbula tensa, las manos apretadas,\nel gesto de quien ha estado esperando que algo malo pase\ndesde hace mucho tiempo.\n\nLe dices a ese reflejo: "Te veo."`,
+    choices: [
+      { text: 'Continuar el recorrido.', next: 'guilt', tag: 'b', path_tag: 'consciente' }
+    ]
+  },
+  fear_d: {
+    name: 'Habitación del Miedo',
+    icon: '◉',
+    char: '🌫️',
+    bg: 'radial-gradient(ellipse at 30% 40%, #2a0808 0%, #070608 70%)',
+    roomIndex: 0,
+    text: `Te quedas quieta.\nY eso requiere más valentía de lo que parece.\n\nEl miedo llena la habitación como humo,\npero tú respiras y él no te asfixia.\nAprendes que puedes existir dentro del miedo sin ser consumida por él.\n\nEso también es una forma de poder.`,
+    choices: [
+      { text: 'Ir a la siguiente habitación.', next: 'guilt', tag: 'c', path_tag: 'serena' }
+    ]
+  },
+
+  // ── HABITACIÓN 2: CULPA ──
+  guilt: {
+    name: 'Habitación de la Culpa',
+    icon: '⬡',
+    char: '🍂',
+    bg: 'radial-gradient(ellipse at 60% 30%, #081a08 0%, #060708 70%)',
+    roomIndex: 1,
+    text: `Esta habitación está llena de cartas.\nNinguna tiene destinatario. Ninguna tiene firma.\nPero reconoces la letra de todas.\n\nHay cosas que hiciste. Cosas que no hiciste.\nPalabras que salieron mal. Silencios que dolieron más.\n\nLa culpa tiene una voz muy particular:\nsiempre suena a tu propia voz, pero más oscura.`,
+    choices: [
+      { text: '"Leo las cartas, aunque duela."', next: 'guilt_b', tag: 'a' },
+      { text: '"Las quemo. Ya es tiempo de soltar."', next: 'guilt_c', tag: 'b' },
+      { text: '"Las guardo. Aún no estoy lista."', next: 'guilt_d', tag: 'c' }
+    ]
+  },
+  guilt_b: {
+    name: 'Habitación de la Culpa',
+    icon: '⬡',
+    char: '📖',
+    bg: 'radial-gradient(ellipse at 60% 30%, #081a08 0%, #060708 70%)',
+    roomIndex: 1,
+    text: `Lees.\nY lo que encuentras te parte y te recompone al mismo tiempo.\n\nHubo momentos en que fallaste.\nPero también hubo momentos en que hiciste lo que podías\ncon lo que tenías en ese entonces.\n\nLa culpa sin compasión es una prisión.\nLa culpa con compasión es una maestra.`,
+    choices: [
+      { text: 'Seguir adelante.', next: 'sadness', tag: 'a', path_tag: 'compasiva' }
+    ]
+  },
+  guilt_c: {
+    name: 'Habitación de la Culpa',
+    icon: '⬡',
+    char: '🔥',
+    bg: 'radial-gradient(ellipse at 60% 30%, #0f1a08 0%, #060708 70%)',
+    roomIndex: 1,
+    text: `El fuego es silencioso y limpio.\nLas cartas arden lentamente.\n\nNo es olvido. Es un acto deliberado de perdón.\nTe perdonas no porque no importa,\nsino porque cargar con todo eso\nte impide seguir caminando.\n\nTe permites ser más ligera.`,
+    choices: [
+      { text: 'Continuar el camino.', next: 'sadness', tag: 'b', path_tag: 'libre' }
+    ]
+  },
+  guilt_d: {
+    name: 'Habitación de la Culpa',
+    icon: '⬡',
+    char: '📦',
+    bg: 'radial-gradient(ellipse at 60% 30%, #081a08 0%, #060708 70%)',
+    roomIndex: 1,
+    text: `Las guardas.\nY eso también es una respuesta válida.\n\nNo todo lo que cargamos está listo para ser soltado.\nA veces hay que seguir viviendo con algo\nmientras encontramos el lugar correcto para dejarlo.\n\nLo importante es que las reconociste.`,
+    choices: [
+      { text: 'Avanzar.', next: 'sadness', tag: 'c', path_tag: 'honesta' }
+    ]
+  },
+
+  // ── HABITACIÓN 3: TRISTEZA ──
+  sadness: {
+    name: 'Habitación de la Tristeza',
+    icon: '◇',
+    char: '🌧️',
+    bg: 'radial-gradient(ellipse at 50% 60%, #080f20 0%, #060708 70%)',
+    roomIndex: 2,
+    text: `Llueve dentro de esta habitación.\nNo hay ventanas, no hay techo visible,\npero el agua cae de algún lugar que no puedes ver.\n\nTe mojas.\nY por primera vez en mucho tiempo\nno intentas cubrirte.\n\nLa tristeza tiene una textura suave cuando no la huyes.\nComo lluvia que lava.`,
+    choices: [
+      { text: '"Me siento y dejo que caiga el agua sobre mí."', next: 'sadness_b', tag: 'a' },
+      { text: '"Lloro. Finalmente, lloro."', next: 'sadness_c', tag: 'b' },
+      { text: '"Busco un paraguas. Todavía no."', next: 'sadness_d', tag: 'c' }
+    ]
+  },
+  sadness_b: {
+    name: 'Habitación de la Tristeza',
+    icon: '◇',
+    char: '💧',
+    bg: 'radial-gradient(ellipse at 50% 60%, #080f20 0%, #060708 70%)',
+    roomIndex: 2,
+    text: `El agua es fría al principio.\nDespués ya no lo es.\n\nSentada ahí, mojada y quieta,\nentiendes que la tristeza no te va a matar.\nQue puedes estar triste y seguir respirando.\nQue puedes estar triste y seguir siendo tú.\n\nEso cambia algo.`,
+    choices: [
+      { text: 'Levantarse y continuar.', next: 'hope', tag: 'a', path_tag: 'receptiva' }
+    ]
+  },
+  sadness_c: {
+    name: 'Habitación de la Tristeza',
+    icon: '◇',
+    char: '🌊',
+    bg: 'radial-gradient(ellipse at 50% 60%, #080f20 0%, #060708 70%)',
+    roomIndex: 2,
+    text: `El llanto llega como una ola que esperabas desde lejos.\nFinalmente toca la orilla.\n\nNo sabes cuánto tiempo pasa.\nPero cuando termina hay algo diferente en el aire.\nComo después de una tormenta.\nComo cuando la presión que no sabías que cargabas\nde pronto ya no está.\n\nEl cuerpo sabe cosas que la mente tarda en entender.`,
+    choices: [
+      { text: 'Seguir el camino.', next: 'hope', tag: 'b', path_tag: 'liberada' }
+    ]
+  },
+  sadness_d: {
+    name: 'Habitación de la Tristeza',
+    icon: '◇',
+    char: '☂️',
+    bg: 'radial-gradient(ellipse at 50% 60%, #080f20 0%, #060708 70%)',
+    roomIndex: 2,
+    text: `Encuentras un paraguas en el rincón.\nSe lo agradeces al cuarto.\n\nNo pasa nada. Hay días para mojarse\ny hay días para cubrirse.\nReconocer cuál es cuál también es una forma de cuidarte.\n\nSigues caminando, seca y un poco más sabia.`,
+    choices: [
+      { text: 'Avanzar.', next: 'hope', tag: 'c', path_tag: 'cautelosa' }
+    ]
+  },
+
+  // ── HABITACIÓN 4: ESPERANZA ──
+  hope: {
+    name: 'Habitación de la Esperanza',
+    icon: '✦',
+    char: '🌱',
+    bg: 'radial-gradient(ellipse at 50% 30%, #201508 0%, #060708 70%)',
+    roomIndex: 3,
+    text: `Esta habitación es diferente.\nHay luz.\n\nNo mucha. No cegadora.\nPero luz al fin.\nViene de las grietas del piso,\ndonde algo crece entre las piedras.\n\nLa esperanza no vive en los cielos abiertos.\nVive en las grietas.\nEn los lugares donde nada debería crecer\ny sin embargo crece.`,
+    choices: [
+      { text: '"Me arrodillo y toco esa pequeña planta."', next: 'hope_b', tag: 'a' },
+      { text: '"Me siento en la luz y la recibo."', next: 'hope_c', tag: 'b' },
+      { text: '"Desconfío. ¿Qué tan real puede ser esto?"', next: 'hope_d', tag: 'c' }
+    ]
+  },
+  hope_b: {
+    name: 'Habitación de la Esperanza',
+    icon: '✦',
+    char: '🌿',
+    bg: 'radial-gradient(ellipse at 50% 30%, #201508 0%, #060708 70%)',
+    roomIndex: 3,
+    text: `La planta es suave y firme al mismo tiempo.\nComo todo lo que sobrevive.\n\nLa tocas y algo en ti recuerda\nque también has sobrevivido cosas\nque juraste que no podrías.\n\nLa esperanza no es ingenua.\nEs la decisión de seguir\ncuando todo grita que te detengas.`,
+    choices: [
+      { text: 'Continuar.', next: 'calm', tag: 'a', path_tag: 'tierna' }
+    ]
+  },
+  hope_c: {
+    name: 'Habitación de la Esperanza',
+    icon: '✦',
+    char: '☀️',
+    bg: 'radial-gradient(ellipse at 50% 30%, #201508 0%, #060708 70%)',
+    roomIndex: 3,
+    text: `La luz te cae encima como si te conociera.\n\nCierras los ojos y sientes algo\nque hace mucho no sentías:\nque quizás todo esto tiene un para qué.\nNo uno que entiendas ahora,\nno uno que sea fácil.\nPero un para qué.\n\nEso basta.`,
+    choices: [
+      { text: 'Seguir adelante.', next: 'calm', tag: 'b', path_tag: 'abierta' }
+    ]
+  },
+  hope_d: {
+    name: 'Habitación de la Esperanza',
+    icon: '✦',
+    char: '🔍',
+    bg: 'radial-gradient(ellipse at 50% 30%, #201508 0%, #060708 70%)',
+    roomIndex: 3,
+    text: `La desconfianza también es inteligente.\nHas sido lastimada antes.\nEs natural protegerse.\n\nPero mientras la analizas,\nla luz sigue ahí.\nNo se defiende. No te convence.\nSolo es.\n\nY algo en ti, muy despacio,\ndecide creerle un poco.`,
+    choices: [
+      { text: 'Avanzar con cautela.', next: 'calm', tag: 'c', path_tag: 'escéptica' }
+    ]
+  },
+
+  // ── HABITACIÓN 5: CALMA ──
+  calm: {
+    name: 'Habitación de la Calma',
+    icon: '∼',
+    char: '🌊',
+    bg: 'radial-gradient(ellipse at 40% 50%, #081820 0%, #060708 70%)',
+    roomIndex: 4,
+    text: `Aquí el tiempo se mueve diferente.\nComo agua que no tiene prisa.\n\nNo hay preguntas en esta habitación.\nNo hay nada que resolver.\n\nHay solo esto: tú. Este momento.\nEl sonido suave de algo que no tiene nombre\npero que se siente como estar en casa\npor primera vez en mucho tiempo.`,
+    choices: [
+      { text: '"Me permito quedarme aquí un rato."', next: 'calm_b', tag: 'a' },
+      { text: '"Respiro profundo, tres veces."', next: 'calm_c', tag: 'b' },
+      { text: '"Sigo. Me incomoda la quietud."', next: 'calm_d', tag: 'c' }
+    ]
+  },
+  calm_b: {
+    name: 'Habitación de la Calma',
+    icon: '∼',
+    char: '🕰️',
+    bg: 'radial-gradient(ellipse at 40% 50%, #081820 0%, #060708 70%)',
+    roomIndex: 4,
+    text: `Te quedas.\nY el tiempo no te exige nada.\n\nEn ese espacio aprendes que la calma no es ausencia.\nEs una presencia muy específica:\nla de ti misma, sin ruido encima.\n\nCuánto tiempo llevas sin estar contigo\nsimplemente así, sin tarea, sin urgencia.\n\nQué regalo te das.`,
+    choices: [
+      { text: 'Ir a la última habitación.', next: 'strength', tag: 'a', path_tag: 'presente' }
+    ]
+  },
+  calm_c: {
+    name: 'Habitación de la Calma',
+    icon: '∼',
+    char: '🌬️',
+    bg: 'radial-gradient(ellipse at 40% 50%, #081820 0%, #060708 70%)',
+    roomIndex: 4,
+    text: `Uno.\nDos.\nTres.\n\nTu cuerpo responde antes de que tu mente lo entienda.\nLos hombros bajan.\nLa mandíbula se suelta.\nLas manos se abren.\n\nLa respiración es el lenguaje más antiguo del cuerpo.\nY él siempre sabe cómo volver.`,
+    choices: [
+      { text: 'Continuar.', next: 'strength', tag: 'b', path_tag: 'centrada' }
+    ]
+  },
+  calm_d: {
+    name: 'Habitación de la Calma',
+    icon: '∼',
+    char: '🏃',
+    bg: 'radial-gradient(ellipse at 40% 50%, #081820 0%, #060708 70%)',
+    roomIndex: 4,
+    text: `Sigues. Y es válido.\n\nPero la habitación deja algo en ti de todos modos.\nUna semilla de quietud\nque quizás germines después,\ncuando estés lista para recibirla.\n\nNada de lo que viviste aquí se pierde.`,
+    choices: [
+      { text: 'Avanzar a la última puerta.', next: 'strength', tag: 'c', path_tag: 'inquieta' }
+    ]
+  },
+
+  // ── HABITACIÓN 6: FUERZA ──
+  strength: {
+    name: 'Habitación de la Fuerza Interior',
+    icon: '◈',
+    char: '⚡',
+    bg: 'radial-gradient(ellipse at 55% 45%, #180820 0%, #060708 70%)',
+    roomIndex: 5,
+    text: `La última habitación no tiene paredes.\nO las tiene, pero van más allá de lo que puedes ver.\n\nEn el centro hay un espejo,\npero este no distorsiona.\nEn él te ves entera:\ncon el miedo que encontraste,\ncon la culpa que reconociste,\ncon la tristeza que te mojó,\ncon la esperanza que tocaste,\ncon la calma que respiraste.\n\nEres todo eso. Y eres más.`,
+    choices: [
+      { text: '"Me reconozco. Soy todo lo que viví."', next: 'ending_transform', tag: 'a' },
+      { text: '"Quiero salir. Quiero regresar al mundo."', next: 'ending_accept', tag: 'b' },
+      { text: '"Todavía no. Necesito más tiempo aquí."', next: 'ending_flee', tag: 'c' }
+    ]
+  }
+};
+
+// ══════════════════════════════════════
+//  ENDINGS
+// ══════════════════════════════════════
+const ENDINGS = {
+  ending_transform: {
+    symbol: '✺',
+    label: 'Final de la Transformación',
+    title: 'La que Nació del Fuego',
+    bg: 'radial-gradient(ellipse at 50% 40%, #150820 0%, #07080a 70%)',
+    text: `No eres la misma que entró a esta casa.\n\nAlgo se movió en ti durante este recorrido.\nNo todo está resuelto. No todo está bien.\nPero algo se transformó:\nla manera en que te miras,\nla manera en que sostienes lo que duele,\nla manera en que te permites existir entera.\n\nLa transformación no es llegar a ser otra.\nEs, finalmente, atreverte a ser tú.`
+  },
+  ending_accept: {
+    symbol: '◎',
+    label: 'Final de la Aceptación',
+    title: 'La Puerta que Siempre Estuvo Abierta',
+    bg: 'radial-gradient(ellipse at 50% 40%, #201508 0%, #07080a 70%)',
+    text: `Sales.\n\nY el mundo afuera es el mismo de siempre,\npero tus ojos lo reciben diferente.\n\nAceptar no es resignarse.\nEs dejar de pelear con lo que es\npara poder vivir con más gracia dentro de ello.\n\nCargas contigo todo lo que viviste aquí,\nno como un peso,\nsino como un mapa.\n\nYa sabes el camino de regreso a ti misma.`
+  },
+  ending_flee: {
+    symbol: '◌',
+    label: 'Final de la Espera',
+    title: 'El Tiempo también es un Camino',
+    bg: 'radial-gradient(ellipse at 50% 40%, #080820 0%, #07080a 70%)',
+    text: `Te quedas.\n\nY eso también está bien.\n\nNo todos los viajes tienen el mismo ritmo.\nAlgunas transformaciones necesitan más tiempo,\nmás oscuridad, más espera.\n\nHaber llegado hasta aquí ya es suficiente.\nHaber mirado, aunque sea de reojo.\nHaber escuchado, aunque sea a medias.\n\nLa casa seguirá aquí.\nY tú seguirás siendo tú.\nHasta que estés lista para el siguiente paso.`
+  }
+};
+
+// ══════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function fadeTransition(fn) {
+  const overlay = document.getElementById('fade-overlay');
+  overlay.classList.add('fading');
+  playWhoosh();
+  setTimeout(() => {
+    fn();
+    setTimeout(() => overlay.classList.remove('fading'), 100);
+  }, 800);
+}
+
+// ══════════════════════════════════════
+//  GAME LOGIC
+// ══════════════════════════════════════
+function startGame() {
+  initAudio();
+  state = { currentRoom: 0, path: [], visitedRooms: new Set() };
+  fadeTransition(() => {
+    showScreen('screen-game');
+    loadRoom('intro');
+  });
+}
+
+function loadRoom(roomKey) {
+  const room = ROOMS[roomKey];
+  if (!room) return;
+
+  // Update background
+  const bg = document.getElementById('room-bg');
+  bg.style.background = room.bg;
+
+  // Update header
+  document.getElementById('room-icon').textContent = room.icon;
+  document.getElementById('room-name').textContent = room.name;
+
+  // Update emotion bar
+  if (typeof room.roomIndex === 'number') {
+    state.visitedRooms.add(room.roomIndex);
+    for (let i = 0; i < 6; i++) {
+      const pip = document.getElementById(`pip-${i}`);
+      pip.classList.remove('visited', 'current');
+      if (i < room.roomIndex) pip.classList.add('visited');
+      else if (i === room.roomIndex) pip.classList.add('current');
+    }
+    document.getElementById('progress-indicator').textContent =
+      `${room.roomIndex + 1} / 6`;
+  } else {
+    document.getElementById('progress-indicator').textContent = '';
+  }
+
+  // Character
+  document.getElementById('char-figure').textContent = room.char;
+
+  // Narrative text — animate in
+  const narEl = document.getElementById('narrative-text');
+  narEl.classList.remove('visible');
+  narEl.textContent = room.text;
+  setTimeout(() => narEl.classList.add('visible'), 50);
+
+  // Choices
+  const choicesBox = document.getElementById('choices-box');
+  choicesBox.classList.remove('visible');
+  choicesBox.innerHTML = '';
+
+  room.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.text;
+    btn.addEventListener('click', () => {
+      playChime();
+      if (choice.path_tag) state.path.push(choice.path_tag);
+      if (choice.next.startsWith('ending_')) {
+        fadeTransition(() => showEnding(choice.next));
+      } else {
+        fadeTransition(() => loadRoom(choice.next));
+      }
+    });
+    choicesBox.appendChild(btn);
+  });
+
+  setTimeout(() => choicesBox.classList.add('visible'), 100);
+
+  // Scroll top
+  document.getElementById('screen-game').scrollTop = 0;
+}
+
+function showEnding(endingKey) {
+  const ending = ENDINGS[endingKey];
+  document.getElementById('room-bg').style.background = ending.bg;
+  document.getElementById('ending-symbol').textContent = ending.symbol;
+  document.getElementById('ending-label').textContent = ending.label;
+  document.getElementById('ending-title').textContent = ending.title;
+  document.getElementById('ending-text').textContent = ending.text;
+  showScreen('screen-ending');
+  playChime();
+  setTimeout(playChime, 600);
+  setTimeout(playChime, 1200);
+}
+
+function restartGame() {
+  fadeTransition(() => {
+    showScreen('screen-title');
+    document.getElementById('room-bg').style.background =
+      'radial-gradient(ellipse at 50% 60%, #1a1030 0%, #07080a 70%)';
+    document.getElementById('progress-indicator').textContent = '';
+    for (let i = 0; i < 6; i++) {
+      const pip = document.getElementById(`pip-${i}`);
+      pip.classList.remove('visited', 'current');
+    }
+  });
+}
+</script>
+</body>
+</html>
